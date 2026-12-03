@@ -815,8 +815,9 @@ async function handlePayment(request: Request, env: Env, path: string): Promise<
     return jsonError('Square is not configured. Set access token and location ID in Settings.', 503);
   }
 
-  const isSandbox = accessToken.startsWith('EAAAl') === false && accessToken.startsWith('EAAA') && accessToken.length < 60;
-  const squareBase = (accessToken.startsWith('sandbox') || accessToken.startsWith('EAAAl'))
+  // Match the Web Payments SDK environment. Access-token prefixes do not
+  // identify an environment: production tokens can also begin with EAAAl.
+  const squareBase = appSettings.squareApplicationId?.startsWith('sandbox')
     ? 'https://connect.squareupsandbox.com'
     : 'https://connect.squareup.com';
 
